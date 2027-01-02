@@ -172,7 +172,7 @@ The `call_model` step decides whether to finish or visit `run_tools`,
 which adds the tool responses and returns to the model. This is the same
 loop as the raw SDK example, with an explicit step trace and a bounded
 number of model calls. The local executor records events in memory; it
-does not provide crash recovery or a persistent execution ID.
+does not provide crash recovery or a persistent execution ID. For local call-level recovery, use `@durable` inside `durable_run("run-id")` to reuse a previously cached result when rerunning with the same ID and arguments, without a server.
 
 ## Migration path
 
@@ -212,7 +212,7 @@ does not provide crash recovery or a persistent execution ID.
    jamjet run workflow.yaml --input '{"question": "..."}'
    ```
 
-   The YAML file must define a workflow supported by the runtime. The local Python tool loop above is not a drop-in durable deployment: in 0.15.0 the bundled runtime cannot execute arbitrary Python step functions or tool nodes.
+   The YAML file must define a workflow supported by the runtime. The local Python tool loop above is not a drop-in durable deployment. The runtime runs Python only through a separate `jamjet worker`, which calls importable functions with a dict instead of your `State` model. The Python `next` conditions are not carried over, and the runtime refuses `type: tool` nodes.
 
 
 
